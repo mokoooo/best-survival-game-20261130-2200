@@ -105,6 +105,16 @@ function runGame() {
       startGame();
       return;
     }
+    if (screen === SCREEN_PAUSED) {
+      // The pause key must work from the paused screen itself: P, Escape,
+      // Space or a click resumes. Checking this after the play-screen guard
+      // below would soft-lock the game once paused.
+      if (actions & ACTION_PAUSE || actions & ACTION_CONFIRM || click) {
+        screen = SCREEN_PLAY;
+        announce('Playing. Gather wood, stone and berries; build a campfire before dark.');
+      }
+      return;
+    }
     if (screen !== SCREEN_PLAY) return;
     if (actions & ACTION_PAUSE) {
       screen = SCREEN_PAUSED;

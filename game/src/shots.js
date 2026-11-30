@@ -24,20 +24,22 @@ export function stageShot(name, world) {
   if (name === 'play') {
     // Mid-play on day 2: a campfire is burning, the pack is full, a wolf
     // prowls at the tree line and berries are ripe on the bush beside camp.
+    // Staged on the densest patch of the island (seed 1) so the frame is
+    // full of trees, bushes and rocks, not empty grass.
     state.day = 2;
     state.timeOfDay = 0.3;
     state.health = 92;
     state.hunger = 78;
     state.inventory = { wood: 7, stone: 5, berries: 4, torch: 1, torchLeft: 96 };
-    player.x = 1130;
-    player.y = 790;
+    player.x = 1250;
+    player.y = 690;
     player.face = -Math.PI / 2;
-    state.structures.push({ kind: 'campfire', x: 1130, y: 700, lit: true });
-    state.structures.push({ kind: 'shelter', x: 1240, y: 830, lit: false });
+    state.structures.push({ kind: 'campfire', x: 1250, y: 600, lit: true });
+    state.structures.push({ kind: 'shelter', x: 1360, y: 730, lit: false });
     // A gathered tree (a stump) and a wolf at the edge of the clearing.
-    const tree = world.nearestResource(1130, 790, 400);
+    const tree = world.nearestResource(1200, 660, 400);
     if (tree) tree.amount = 0;
-    state.wolves.push({ x: 930, y: 640, biteCd: 0, growled: true, speed: 178 });
+    state.wolves.push({ x: 1000, y: 510, biteCd: 0, growled: true, speed: 178 });
     for (let i = 0; i < 30; i += 1) world.step(STEP, { x: 0, y: 0 }, null, 0);
     return { screen: SCREEN_PLAY, best: 3 };
   }
@@ -62,9 +64,10 @@ export function stageShot(name, world) {
     for (let i = 0; i < 30; i += 1) world.step(STEP, { x: 0, y: 0 }, null, 0);
     return { screen: SCREEN_PLAY, best: 3 };
   }
-  // End: dusk on day 4, the run is over, wolves circle the cold camp.
+  // End: daylight on day 4, the run is over, wolves circle the cold camp.
+  // (0.55 looked like night while the HUD still read DAY.)
   state.day = 4;
-  state.timeOfDay = 0.55;
+  state.timeOfDay = 0.5;
   state.health = 0;
   state.hunger = 6;
   state.over = true;

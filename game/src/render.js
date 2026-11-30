@@ -335,8 +335,8 @@ export function createRenderer(canvas) {
     for (const s of state.structures) {
       if (s.kind === 'campfire') glow(s.x, s.y - 8, 240, 0.5 * dark + 0.12);
     }
-    if (state.inventory.torch > 0) glow(state.player.x, state.player.y, 130, 0.4);
-    glow(state.player.x, state.player.y, 70, 0.16);
+    if (state.inventory.torch > 0) glow(state.player.x, state.player.y, 130, 0.28);
+    glow(state.player.x, state.player.y, 70, 0.07);
     context.globalCompositeOperation = 'source-over';
     // Stars, only when it is properly dark.
     if (dark > 0.55) {
@@ -378,7 +378,7 @@ export function createRenderer(canvas) {
     ];
     let x = 14;
     for (const [label, value, color] of chips) {
-      const w = 104;
+      const w = 112;
       context.fillStyle = 'rgba(10, 18, 26, 0.72)';
       context.fillRect(x, VIEW.height - 52, w, 38);
       context.fillStyle = color;
@@ -386,17 +386,26 @@ export function createRenderer(canvas) {
       text(`${label} ${value}`, x + 26, VIEW.height - 33, 15, PALETTE.text, 'left', 'middle');
       x += w + 8;
     }
-    // Bottom-right: controls.
-    text('WASD move · E gather · B campfire · N shelter · T torch · Space eat · Z sleep', VIEW.width - 16, VIEW.height - 20, 13, PALETTE.muted, 'right', 'middle');
-    // Objective line, top-centre.
-    const fire = state.structures.some((s) => s.kind === 'campfire');
-    const shelter = state.structures.some((s) => s.kind === 'shelter');
-    const goal = !fire
-      ? 'Gather 5 wood + 3 stone, then press B to build a campfire'
-      : !shelter
-        ? 'Campfire lit. Gather 8 wood + 2 stone, press N for a shelter'
-        : 'Shelter ready. Survive the nights — sleep with Z beside it.';
-    text(goal, VIEW.width / 2, 84, 16, '#ffe9a8', 'center', 'middle');
+    // Bottom-right: controls, on the same dark pill as the other HUD elements
+    // so the grey text stays readable over bright grass.
+    const controls = 'WASD move · E gather · B campfire · N shelter · T torch · Space eat · Z sleep';
+    context.font = `bold 13px ${FONT}`;
+    const controlsWidth = context.measureText(controls).width;
+    context.fillStyle = 'rgba(10, 18, 26, 0.72)';
+    context.fillRect(VIEW.width - 24 - controlsWidth, VIEW.height - 38, controlsWidth + 16, 26);
+    text(controls, VIEW.width - 16, VIEW.height - 20, 13, PALETTE.text, 'right', 'middle');
+    // Objective line, top-centre — not on the game-over screen, where the
+    // panel already says what happened.
+    if (screen !== SCREEN_OVER) {
+      const fire = state.structures.some((s) => s.kind === 'campfire');
+      const shelter = state.structures.some((s) => s.kind === 'shelter');
+      const goal = !fire
+        ? 'Gather 5 wood + 3 stone, then press B to build a campfire'
+        : !shelter
+          ? 'Campfire lit. Gather 8 wood + 2 stone, press N for a shelter'
+          : 'Shelter ready. Survive the nights — sleep with Z beside it.';
+      text(goal, VIEW.width / 2, 84, 16, '#ffe9a8', 'center', 'middle');
+    }
     // Toast.
     if (state.toast) {
       context.fillStyle = 'rgba(10, 18, 26, 0.78)';
@@ -451,6 +460,10 @@ export function createRenderer(canvas) {
     drawPlayer(state.player, state, t);
     drawParticles(state);
     drawNight(state);
+    // The night tint and firelight are 'lighter'-composite glows drawn over
+    // the world, which wash the survivor out to a pale blob; paint the
+    // survivor once more on top so they stay readable at night.
+    drawPlayer(state.player, state, t);
     // HUD and panels live in screen space, not world space.
     context.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
     if (screen === SCREEN_TITLE) {
